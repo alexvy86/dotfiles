@@ -20,6 +20,13 @@ Write-Host -ForegroundColor Cyan $StepName;
 
 $settingsToChange = @();
 
+# Enable long file paths. Applies to Windows 10 and 11.
+$settingsToChange += @{
+	Path         = "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem";
+	Name         = "LongPathsEnabled";
+	DesiredValue = 1;
+};
+
 # Disable browser tabs showing up in Alt-Tab. Applies to Windows 10 and 11.
 $settingsToChange += @{
 	Path         = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced";
