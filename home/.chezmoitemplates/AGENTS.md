@@ -45,12 +45,17 @@ When you post a comment, reply, or review **on my behalf** in any external syste
 pull request, issue, work item, discussion, or code review — you **must** mark it as agent-generated
 so readers can tell it did not come directly from me, except for the command-only comments defined below.
 
-Each session must use a stable identity in the format `[AlejandroBot <4-hex-id>]`.
+Each comment must use the format `[AlejandroBot <4-hex-id>, <model>]`, with a stable session ID
+and the LLM model that generated the comment.
 When the host exposes a session ID, compute the SHA-256 hash of its exact UTF-8 value and use the first
 4 lowercase hexadecimal characters. Compute it with a tool; do not invent a hash. If no session ID is
-available, generate a UUID with a tool once and derive the marker the same way. Preserve the marker
+available, generate a UUID with a tool once and derive the 4-hex ID the same way. Preserve this ID
 across turns, resumptions, and context compaction. A fork with a distinct session ID must derive its
-own marker. Never use an example marker as your actual identity.
+own ID. Never use an example marker as your actual identity.
+
+Use the model name or identifier exposed by the host; do not guess. If it is unavailable, use
+`unknown model`. If the model changes during a session, update the model field for subsequent
+comments while keeping the same 4-hex ID.
 
 - Start the comment with the marker for your identity on the first line.
 - This applies everywhere you post as me: GitHub PRs and issues, Azure DevOps work items and PRs,
