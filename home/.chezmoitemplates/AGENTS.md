@@ -156,3 +156,5 @@ Unless a project has specifig guidelines against this, prefer:
 
 - Unless a codebase already uses `null`, prefer `undefined` over it.
 - TSDoc comments (`/** ... */` style) are very important. Use them on all types exported from a module, and non-trivial functions, classes, and interfaces even if not exported.
+- Treat TSDoc as part of implementation. Before handing off, review every added or changed TSDoc block
+  against the implementation and the API-documentation guidance in the `write-clear-technical-prose` skill.

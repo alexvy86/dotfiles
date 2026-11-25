@@ -68,6 +68,16 @@ description: >-
 - Follow the repository's conventions for API documentation and structured
   comments; include caller-facing contracts where relevant.
 
+### API documentation
+
+- Start by explaining what the symbol does or represents, not merely a related
+  implementation fact. Write for a caller who has not seen the conversation.
+- Explain what inputs and outputs represent, and any consequential failure,
+  side-effect, or lifecycle behavior.
+- Connect non-obvious mechanisms to the reason they are needed.
+- Keep shared contracts at the interface level and method-specific details
+  beside the method; avoid repetition.
+
 ### Documentation
 
 - Write for a reader who has not seen the task, conversation, PR, or earlier
@@ -106,5 +116,8 @@ Read the draft as someone who has not followed the work:
   evidence?
 - Would each code comment still explain the relevant constraint and reason for
   the choice if the change discussion and diff were unavailable?
+- Does each added or changed API-documentation block accurately describe the
+  symbol and its contract, including consequential behavior that the signature
+  alone does not explain?
 
 Repair missing connections and remove unnecessary detail before delivering.
