@@ -43,7 +43,7 @@ of your terminal after running either command below.
 Run the folowing line in the console
 
 ```bash
-sh -c "$(curl -fsLS https://chezmoi.io/get)";
+sh -c "$(curl -fsLS https://get.chezmoi.io)"
 ```
 
 ### Windows
