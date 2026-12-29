@@ -119,7 +119,7 @@ shellcheck --severity=warning --shell=bash \
 Install the module from the PowerShell Gallery (`Install-Module PSScriptAnalyzer`), then from the repo root:
 
 ```PowerShell
-Get-ChildItem -Recurse -File home, tests -Include *.ps1 |
+Get-ChildItem -Recurse -Force -File home, tests -Include *.ps1 |
   Where-Object { $_.Name -ne 'powershell-setup.ps1' } |
   ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Settings ./PSScriptAnalyzerSettings.psd1 }
 ```

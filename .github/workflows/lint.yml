@@ -50,10 +50,12 @@ jobs:
       # Analyze plain .ps1 files only. The *.ps1.tmpl files and
       # .chezmoitemplates/powershell-setup.ps1 contain chezmoi template syntax
       # ({{ ... }}) that isn't valid PowerShell, so they can't be parsed.
+      # -Force is needed because PowerShell on Linux treats dot-folders like .chezmoiscripts
+      # as hidden and skips them otherwise.
       - name: Run PSScriptAnalyzer
         shell: pwsh
         run: |
-          $files = Get-ChildItem -Recurse -File home, tests -Include *.ps1 |
+          $files = Get-ChildItem -Recurse -Force -File home, tests -Include *.ps1 |
             Where-Object { $_.Name -ne 'powershell-setup.ps1' }
           $results = foreach ($f in $files) {
             Invoke-ScriptAnalyzer -Path $f.FullName -Settings ./PSScriptAnalyzerSettings.psd1
