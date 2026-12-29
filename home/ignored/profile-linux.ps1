@@ -3,14 +3,16 @@
 #----------------------------------------------------------
 
 # Use ssh-ident
-Function ssh {~/.local/bin/ssh-ident}
+Function ssh { & "$HOME/.local/bin/ssh-ident" @args }
 
 # Colorize ls output
-Function ls { ls --color=tty }
+# Note: needs to be 'Private:' so that 'ls' inside function bodies (this one and the ones below)
+# refers to the actual command. Otherwise the function calls itself infinitely.
+Function Private:ls { ls --color=tty @args }
 # List almost all (A) files and directories, in human-readable (h) format, with indicator suffix (F).
 # Also recursive (R) version.
-Function la { ls -lAFh $args }
-Function lar { ls -lARFh $args }
+Function la { ls --color=tty -lAFh @args }
+Function lar { ls --color=tty -lARFh @args }
 
 # Show open port information.
 Function ports { ss --tcp --udp --all --processes }
