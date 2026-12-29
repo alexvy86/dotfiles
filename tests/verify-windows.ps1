@@ -61,7 +61,6 @@ Assert-Exists "$h\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe
 
 Write-Host "Cross-platform isolation (Unix-only files absent):"
 Assert-Absent "$h\.zshrc"               ".zshrc not applied on Windows"
-Assert-Absent "$h\.oh-my-zsh"           "oh-my-zsh not applied on Windows"
 Assert-Absent "$h\.local\bin\ssh-ident" "ssh-ident not applied on Windows"
 
 Write-Host ""

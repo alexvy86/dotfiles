@@ -50,7 +50,6 @@ assert_exists   "${HOME}/.config/git/ignore"                      "global gitign
 assert_exists   "${HOME}/.config/git.sh"                          "git.sh shell snippet applied"
 assert_exists   "${HOME}/.claude/CLAUDE.md"                       "Claude config applied"
 assert_exists   "${HOME}/.copilot/copilot-instructions.md"        "Copilot config applied"
-assert_exists   "${HOME}/.oh-my-zsh/custom/themes/alex.zsh-theme" "custom zsh theme applied"
 
 echo "Externals:"
 assert_exists     "${HOME}/.local/share/navi/cheats/git.cheat" "navi git cheat downloaded"

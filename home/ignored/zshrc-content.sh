@@ -95,6 +95,3 @@ fi
 # Use Oh-My-Posh
 # shellcheck source=../dot_config/use-ohmyposh.sh
 source ~/.config/use-ohmyposh.sh
-
-# Use Oh-My-Zsh
-#source ~/.config/use-ohmyzsh.sh
