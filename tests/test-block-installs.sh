@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Tests for the Claude Code hook that blocks system-wide installs.
+#
+# The commands below are only passed to the hook as text. None of them are executed.
+#
+# Run from the repo root: bash tests/test-block-installs.sh
+set -uo pipefail
+
+hook="home/dot_claude/hooks/block-installs.sh"
+failures=0
+
+# A 'jq' that always fails makes the hook fall back to the raw JSON payload,
+# which is what happens on machines without jq.
+stub_dir=$(mktemp -d)
+trap 'rm -rf "${stub_dir}"' EXIT
+printf '#!/bin/sh\nexit 1\n' >"${stub_dir}/jq"
+chmod +x "${stub_dir}/jq"
+
+run_cases() {
+  local mode=$1 path=$2 expected command payload status actual
+  echo "Mode: ${mode}"
+  # In the cases, '\n' is a JSON-escaped newline.
+  while IFS='|' read -r expected command; do
+    payload="{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"${command}\"}}"
+    printf '%s' "${payload}" | PATH="${path}" bash "${hook}" >/dev/null 2>&1
+    status=$?
+    case "${status}" in
+      0) actual=allow ;;
+      2) actual=block ;;
+      *) actual="exit code ${status}" ;;
+    esac
+    if [[ "${actual}" == "${expected}" ]]; then
+      printf '  ok   %s: %s\n' "${expected}" "${command}"
+    else
+      printf '  FAIL expected %s, got %s: %s\n' "${expected}" "${actual}" "${command}"
+      failures=$((failures + 1))
+    fi
+  done <<'EOF'
+block|scoop install jq
+block|winget install --id Foo.Bar
+block|winget.exe install Foo.Bar
+block|sudo apt-get install -y jq
+block|apt-get -y install jq
+block|apt-get -o Foo=bar install jq
+block|cd /tmp\nscoop install jq
+block|cd /tmp && brew install jq
+block|apk add jq
+block|pacman -S jq
+block|pacman -Syu jq
+block|cargo install ripgrep
+block|go install example.com/tool@latest
+block|uv tool install ruff
+block|npm install -g foo
+block|npm install foo -g
+block|npm -g install foo
+block|npm install --location=global foo
+block|pnpm add --global foo
+block|yarn global add foo
+block|pip install requests
+block|sudo pip install requests
+block|Install-Module Foo
+block|dotnet tool install foo
+allow|pnpm install
+allow|npm install
+allow|pnpm add node-gyp
+allow|npm install color-graph
+allow|pnpm install && git log -g
+allow|cargo add serde
+allow|uv add requests
+allow|pacman -Ss jq
+allow|apt-get update
+allow|winget list --upgrade-available
+allow|.venv/bin/pip install requests
+EOF
+}
+
+if command -v jq >/dev/null 2>&1; then
+  run_cases "command parsed with jq" "${PATH}"
+else
+  echo "Mode: command parsed with jq -- skipped, jq is not installed"
+fi
+run_cases "raw payload" "${stub_dir}:${PATH}"
+
+echo
+if [[ "${failures}" -gt 0 ]]; then
+  echo "${failures} case(s) failed."
+  exit 1
+fi
+echo "All cases passed."
