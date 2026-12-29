@@ -7,14 +7,32 @@
 
 # Note: need to provide the absolute path to 'brew' because profile files are not read by chezmoi when starting shells
 # to execute scripts, so it won't be in the PATH.
+BREW=/home/linuxbrew/.linuxbrew/bin/brew;
 
-# Need to install fzf with brew instead of apt because the version in apt (0.20.0) is too old
-# and not compatible with navi. See https://github.com/denisidoro/navi/issues/447.
-/home/linuxbrew/.linuxbrew/bin/brew install fzf;
+apps=(
+  # Installing bat with brew instead of apt because apt installs the binary as 'batcat' due to a naming conflict.
+  bat
+  eza
+  # Installing fnm with brew instead of the install script automatically makes fnm completions work
+  # (they get installed to /home/linuxbrew/.linuxbrew/share/zsh/site-functions which is in $fpath)
+  fnm
+  # Need to install fzf with brew instead of apt because the version in apt (0.20.0) is too old
+  # and not compatible with navi. See https://github.com/denisidoro/navi/issues/447.
+  fzf
+  gdu
+  # This installs both the oh-my-posh executable and the themes.
+  jandedobbeleer/oh-my-posh/oh-my-posh
+);
 
-# Note: installing fnm with brew instead of the install script automatically makes fnm completions work
-# (they get installed to /home/linuxbrew/.linuxbrew/share/zsh/site-functions which is in $fpath)
-/home/linuxbrew/.linuxbrew/bin/brew install fnm;
+# Try to install everything, and fail at the end if something went wrong so chezmoi
+# doesn't record this script as done and runs it again next time.
+# brew exits with 0 for apps that are already installed.
+failed_apps=();
+for app in "${apps[@]}"; do
+  "${BREW}" install --formula "${app}" || failed_apps+=("${app}");
+done
 
-# Installing bat with brew instead of apt because apt installs the binary as 'batcat' due to a naming conflict.
-/home/linuxbrew/.linuxbrew/bin/brew install bat;
+if [[ ${#failed_apps[@]} -gt 0 ]]; then
+  >&2 echo "Failed to install Homebrew apps: '${failed_apps[*]}'";
+  exit 1;
+fi
