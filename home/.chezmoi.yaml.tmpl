@@ -6,14 +6,27 @@
 # {{- $ubuntu := eq (index .chezmoi.osRelease "id") "ubuntu" -}}
 # {{- $debian := eq (index .chezmoi.osRelease "id") "debian" -}}
 
+# {{/* promptStringOnce only looks up a saved answer, it doesn't save it. To avoid prompting again on the
+#      next 'chezmoi init', each answer must be written to the 'data' section below under the same key
+#      that is passed to promptStringOnce. Use 'chezmoi init --prompt' to change saved answers. */ -}}
+
 # {{/* Only prompt for values when running interactively; in non-interactive
-#      contexts (e.g. CI) fall back to the defaults instead of blocking. */ -}}
-# {{- $gitName := "Alejandro Villarreal" -}}
-# {{- $gitEmail := "716334+alexvy86@users.noreply.github.com" -}}
+#      contexts (e.g. CI) fall back to the saved values or the defaults instead of blocking. */ -}}
+# {{- $gitName := get . "git_name" | default "Alejandro Villarreal" -}}
+# {{- $gitEmail := get . "git_email" | default "716334+alexvy86@users.noreply.github.com" -}}
 # {{- if stdinIsATTY -}}
-# {{-   $gitName = promptStringOnce . "gitName" "Name for git config" $gitName -}}
-# {{-   $gitEmail = promptStringOnce . "gitEmail" "Email for git config" $gitEmail -}}
+# {{-   $gitName = promptStringOnce . "git_name" "Name for git config" $gitName -}}
+# {{-   $gitEmail = promptStringOnce . "git_email" "Email for git config" $gitEmail -}}
 # {{- end -}}
+
+# {{- $winUsername := "" -}}
+# {{- if $wsl -}}
+# {{-   $winUsername = promptStringOnce . "winUsername" "Windows username. We'll attempt to copy SSH keys from its home folder." -}}
+# {{- end -}}
+# {{- $winToolsPath := "" -}}
+# {{- if $windows -}}
+# {{-   $winToolsPath = promptStringOnce . "winToolsPath" "Path where tools get installed in Windows. This will be added to the user's PATH." -}}
+# {{- end }}
 
 hooks:
   read-source-state:
@@ -66,13 +79,17 @@ data:
   is_raspberryPi: # {{ and $debian (eq .chezmoi.arch "arm64") }}
   git_name: # {{ $gitName }}
   git_email: # {{ $gitEmail }}
+# {{- if $wsl }}
+  winUsername: # {{ $winUsername | quote }}
+# {{- end }}
+# {{- if $windows }}
+  winToolsPath: # {{ $winToolsPath | quote }}
+# {{- end }}
 
 scriptEnv:
 # {{- if $wsl }}
-  # {{- $winUsername := promptStringOnce . "winUsername" "Windows username. We'll attempt to copy SSH keys from its home folder." }}
-  WIN_USERNAME: # {{ $winUsername }}
+  WIN_USERNAME: # {{ $winUsername | quote }}
 # {{- end }}
 # {{- if $windows }}
-  # {{- $winToolsPath := promptStringOnce . "winToolsPath" "Path where tools get installed in Windows. This will be added to the user's PATH." }}
-  WIN_TOOLS_PATH: # {{ $winToolsPath }}
+  WIN_TOOLS_PATH: # {{ $winToolsPath | quote }}
 # {{- end }}
