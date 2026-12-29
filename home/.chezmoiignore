@@ -26,7 +26,6 @@ ignored/**
 .zshenv
 .profile
 .ssh-ident
-.oh-my-zsh/**
 .ssh/**
 .local/**
 
@@ -38,7 +37,6 @@ ignored/**
 .config/misc.sh
 .config/system-management.sh
 .config/use-ohmyposh.sh
-.config/use-ohmyzsh.sh
 .config/zsh/**
 {{ end }}
 

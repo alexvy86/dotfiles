@@ -84,6 +84,6 @@ fi
 # Prompt
 ###############################
 
-# Oh-My-Zsh is zsh-only. Oh-My-Posh works with bash.
+# Use Oh-My-Posh
 # shellcheck source=../dot_config/use-ohmyposh.sh
 source ~/.config/use-ohmyposh.sh
