@@ -26,6 +26,16 @@ jobs:
           mapfile -t files < <(find home tests -type f \( -name '*.sh' -o -name '*.sh.tmpl' \))
           shellcheck --severity=warning --shell=bash "${files[@]}" install.sh
 
+  hook-tests:
+    name: Claude Code hook tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Test block-installs.sh
+        run: bash tests/test-block-installs.sh
+
   powershell:
     name: PSScriptAnalyzer (PowerShell scripts)
     runs-on: ubuntu-latest
