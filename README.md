@@ -28,7 +28,7 @@ A pre-source-state hook ensures that `git` is installed.
 Git is required so chezmoi externals of type `git-repo` can be downloaded, which happens before chezmoi starts running
 scripts, so installing Git with it is not enough.
 
-At some point I suggested that the `PowerShell` app also be installed from the Microsof Store but
+At some point I suggested that the `PowerShell` app also be installed from the Microsoft Store but
 then became aware of some [limitations](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows?view=powershell-7.3#installing-from-the-microsoft-store).
 Now the chezmoi setup installs the `PowerShell` MSIX through `winget`.
 
@@ -40,7 +40,7 @@ of your terminal after running either command below.
 
 ### Unix
 
-Run the folowing line in the console
+Run the following line in the console
 
 ```bash
 sh -c "$(curl -fsLS https://get.chezmoi.io)"
