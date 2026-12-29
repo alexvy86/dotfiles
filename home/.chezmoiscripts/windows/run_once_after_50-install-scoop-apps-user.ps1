@@ -13,22 +13,34 @@ Update-Path;
 # because they need to be installed with a different technology in Unix.
 
 # Error out if scoop is not installed
-if (Get-Command "scoop" -ErrorAction Stop) {
+Get-Command "scoop" -ErrorAction Stop | Out-Null;
+
+$apps = @(
   # From "main" bucket
-  scoop install --no-update-scoop bat;
-  scoop install --no-update-scoop eza;
+  "bat"
+  "eza"
   # Not really using deno, skip it for now
-  # scoop install --no-update-scoop deno;
-  scoop install --no-update-scoop duf;
-  scoop install --no-update-scoop ffmpeg;
-  scoop install --no-update-scoop fnm;
-  scoop install --no-update-scoop fzf;
-  scoop install --no-update-scoop navi;
+  # "deno"
+  "duf"
+  "ffmpeg"
+  "fnm"
+  "fzf"
+  "navi"
   # From "extras" bucket
-  scoop install --no-update-scoop beyondcompare;
+  "beyondcompare"
   # From "nerd-fonts" bucket
-  scoop install --no-update-scoop CascadiaCode-NF;
-  scoop install --no-update-scoop FiraCode-NF;
+  "CascadiaCode-NF"
+  "FiraCode-NF"
+);
+
+# Try to install everything, and fail at the end if something went wrong so chezmoi
+# doesn't record this script as done and runs it again next time.
+# scoop exits with 0 for apps that are already installed.
+$failedApps = @();
+foreach ($app in $apps) {
+  scoop install --no-update-scoop $app;
+  if ($LASTEXITCODE -ne 0) { $failedApps += $app; }
 }
+if ($failedApps.Count -gt 0) { throw "Failed to install scoop apps: '$($failedApps -join "', '")'" }
 
 Write-Host -ForegroundColor Green "$StepName - Done";
