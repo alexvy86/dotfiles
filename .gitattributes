@@ -1,3 +1,6 @@
+# Always use LF, regardless of the core.autocrlf setting in each machine
+* text=auto eol=lf
+
 # Force syntax highlighting for chezmoi template files
 *gitconfig.tmpl   linguist-language=gitconfig
 *ps1.tmpl         linguist-language=pwsh
