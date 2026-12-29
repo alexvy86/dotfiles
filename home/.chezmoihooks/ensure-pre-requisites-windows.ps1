@@ -3,6 +3,9 @@
 
 $ErrorActionPreference = "Stop"
 
+# Send our own messages to stderr. This hook runs for many chezmoi commands (e.g. 'chezmoi cat',
+# 'chezmoi data'), and anything it writes to stdout (Write-Host included) gets mixed with their output.
+
 $wantedPackages = @(
     "git"  # used to find the latest revisions of github repositories
 )
@@ -16,11 +19,10 @@ foreach ($package in $wantedPackages) {
 }
 
 if ($missingPackages.Count -eq 0) {
-    Write-Host "All pre-requisites for dotfiles handling by chezmoi are already installed."
     exit 0
 }
 
-Write-Host "Installing missing packages with winget: $($missingPackages -join ', ')"
+[Console]::Error.WriteLine("Installing missing packages with winget: $($missingPackages -join ', ')")
 
 # Map package names to winget package IDs
 $wingetPackageIds = @{
@@ -30,7 +32,7 @@ $wingetPackageIds = @{
 foreach ($package in $missingPackages) {
     $packageId = $wingetPackageIds[$package]
     if ($packageId) {
-        Write-Host "Installing $package..."
+        [Console]::Error.WriteLine("Installing $package...")
         winget install --id $packageId --accept-source-agreements --accept-package-agreements --silent
     } else {
         Write-Error "No winget package ID mapping for: $package"
