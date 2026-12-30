@@ -97,32 +97,24 @@ function inside a template, not to `promptStringOnce`.
 
 ## Linting
 
-CI lints the shell and PowerShell scripts (see [the lint workflow](./.github/workflows/lint.yml)):
-
-- **ShellCheck** over `*.sh`/`*.sh.tmpl`, gated at `--severity=warning`. Config lives in [`.shellcheckrc`](./.shellcheckrc).
-- **PSScriptAnalyzer** over plain `*.ps1` files. Rule selection lives in [`PSScriptAnalyzerSettings.psd1`](./PSScriptAnalyzerSettings.psd1).
-
-To run the linters locally you must install the tools first; they are *not* installed by this repo.
-
-### ShellCheck
-
-Install it (Windows: `scoop install shellcheck`; macOS: `brew install shellcheck`; Debian/Ubuntu: `apt install shellcheck`),
-then from the repo root:
+[`scripts/lint.ps1`](./scripts/lint.ps1) lints the files in this repo.
+[CI](./.github/workflows/lint.yml) runs the same script. To run it locally:
 
 ```bash
-shellcheck --severity=warning --shell=bash \
-  $(find home tests -type f \( -name '*.sh' -o -name '*.sh.tmpl' \)) install.sh
+pwsh -NoProfile -File scripts/lint.ps1
 ```
 
-### PSScriptAnalyzer
+To run only one of the checks, add its name at the end of the command:
 
-Install the module from the PowerShell Gallery (`Install-Module PSScriptAnalyzer`), then from the repo root:
+- `shell`: **ShellCheck** over `*.sh`/`*.sh.tmpl`, gated at `--severity=warning`.
+  Config lives in [`.shellcheckrc`](./.shellcheckrc).
+- `powershell`: **PSScriptAnalyzer** over plain `*.ps1` files.
+  Rule selection lives in [`PSScriptAnalyzerSettings.psd1`](./PSScriptAnalyzerSettings.psd1).
 
-```PowerShell
-Get-ChildItem -Recurse -Force -File home, tests -Include *.ps1 |
-  Where-Object { $_.Name -ne 'powershell-setup.ps1' } |
-  ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Settings ./PSScriptAnalyzerSettings.psd1 }
-```
+The tools are *not* installed by this repo, and the script skips the check for any that is missing. To install them:
+
+- ShellCheck: `scoop install shellcheck` (Windows) or `brew install shellcheck` (macOS and Linux).
+- PSScriptAnalyzer: `Install-Module PSScriptAnalyzer` in PowerShell.
 
 ## Notes
 
