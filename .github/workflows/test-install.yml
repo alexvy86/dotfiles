@@ -39,6 +39,9 @@ jobs:
       - name: Verify applied dotfiles
         run: bash tests/verify-unix.sh
 
+      - name: Test merging of Claude Code settings
+        run: bash tests/test-claude-settings.sh
+
   test-windows:
     name: Test fresh Windows install
     runs-on: windows-latest

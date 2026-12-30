@@ -14,6 +14,11 @@ guidance for every agent at once.
 Shared templates for AI skills, organized per skill folder to mirror
 `~/.copilot/skills` and `~/.claude/skills`.
 
+## claude-settings.json
+
+The Claude Code settings I want in every machine. `home/dot_claude/modify_settings.json` merges them into
+`~/.claude/settings.json` and keeps any other settings already there, so `chezmoi diff` doesn't show those.
+
 ## my-cheatsheets.cheat
 
 [Navi](https://github.com/denisidoro/navi) cheatsheets.
