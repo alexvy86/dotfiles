@@ -19,18 +19,22 @@ description: >
 ```
 
 **Required fields:**
+
 - `name:` — unique identifier in lowercase with hyphens (e.g., `pnpm-use`, `az-use`). Must match the folder name.
 - `description:` — single folded paragraph using YAML `>-` syntax; no more than 5 short sentences
 
 **Description scope:**
+
 - What does the skill do? (outcome)
 - When should the model use it? (trigger condition)
 - No "how" or "why"; no implementation details.
 
 **Common mistakes to avoid:**
+
 - Adding extra fields (`author:`, `tags:`, `version:`, etc.) — only `name:` and `description:`.
 - Multi-line description without `>-` — always use YAML's `>-` for folding long text.
-- Overly long description — if you want to explain more, the skill body is the next best place, but if it's not relevant to the agent, move it to `README.md`.
+- Overly long description — if you want to explain more, the skill body is the next best place,
+  but if it's not relevant to the agent, move it to `README.md`.
 
 ## Body: runtime instructions only
 
