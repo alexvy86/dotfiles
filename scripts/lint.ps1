@@ -7,7 +7,7 @@ Runs every check even if an earlier one fails, and exits with 1 if any of them f
 If a tool isn't installed its check is skipped, except in CI, where that is a failure.
 
 .PARAMETER Check
-The check to run: 'shell' (ShellCheck), 'powershell' (PSScriptAnalyzer), or 'all' (default).
+The check to run: 'shell' (ShellCheck), 'powershell' (PSScriptAnalyzer), 'markdown' (rumdl), or 'all' (default).
 
 .EXAMPLE
 pwsh -NoProfile -File scripts/lint.ps1
@@ -16,7 +16,7 @@ pwsh -NoProfile -File scripts/lint.ps1
 pwsh -NoProfile -File scripts/lint.ps1 shell
 #>
 param(
-    [ValidateSet('all', 'shell', 'powershell')]
+    [ValidateSet('all', 'shell', 'powershell', 'markdown')]
     [string]$Check = 'all'
 )
 
@@ -59,9 +59,22 @@ function Invoke-PowerShellLint {
     return $results ? 'failed' : 'passed'
 }
 
+function Invoke-MarkdownLint {
+    if (-not (Get-Command rumdl -ErrorAction SilentlyContinue)) {
+        Write-Host 'rumdl is not installed.'
+        return 'skipped'
+    }
+
+    # rumdl reads its rules from .markdownlint.yaml.
+    $files = @(Get-LintFile -Path docs, home -Include *.md) + './CLAUDE.md' + './README.md'
+    rumdl check --no-cache @files | Out-Host
+    return $LASTEXITCODE -eq 0 ? 'passed' : 'failed'
+}
+
 $checks = [ordered]@{
     shell      = { Invoke-ShellLint }
     powershell = { Invoke-PowerShellLint }
+    markdown   = { Invoke-MarkdownLint }
 }
 $colors = @{ passed = 'Green'; failed = 'Red'; skipped = 'Yellow' }
 

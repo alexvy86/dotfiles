@@ -34,3 +34,20 @@ jobs:
       - name: Run PSScriptAnalyzer
         shell: pwsh
         run: ./scripts/lint.ps1 powershell
+
+  markdown:
+    name: rumdl (Markdown files)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Homebrew is preinstalled on GitHub-hosted Ubuntu runners, but it isn't in the PATH.
+      - name: Install rumdl
+        run: |
+          /home/linuxbrew/.linuxbrew/bin/brew install rumdl
+          echo "/home/linuxbrew/.linuxbrew/bin" >> $GITHUB_PATH
+
+      - name: Run rumdl
+        shell: pwsh
+        run: ./scripts/lint.ps1 markdown
