@@ -116,6 +116,20 @@ The tools are *not* installed by this repo, and the script skips the check for a
 - ShellCheck: `scoop install shellcheck` (Windows) or `brew install shellcheck` (macOS and Linux).
 - PSScriptAnalyzer: `Install-Module PSScriptAnalyzer` in PowerShell.
 
+## Tests
+
+[`scripts/test.ps1`](./scripts/test.ps1) runs the tests in this repo, which are the `tests/test-*.sh` files.
+[CI](./.github/workflows/test.yml) runs the same script. To run it locally:
+
+```bash
+pwsh -NoProfile -File scripts/test.ps1
+```
+
+To run only one of the tests, add its name at the end of the command, for example `block-installs`.
+
+The `tests/verify-*` scripts are different: they check the home folder after `chezmoi apply`, and only run in
+[the installation workflow](./.github/workflows/test-install.yml).
+
 ## Notes
 
 For Windows systems, [the Windows Terminal settings][windows-terminal-settings-file] assume that the Ubuntu distribution

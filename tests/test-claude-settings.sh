@@ -6,6 +6,11 @@
 # Requires chezmoi. Run from the repo root: bash tests/test-claude-settings.sh
 set -uo pipefail
 
+if ! command -v chezmoi >/dev/null 2>&1; then
+  echo "chezmoi is not installed."
+  exit 77 # Skipped, see scripts/test.ps1
+fi
+
 managed="home/.chezmoitemplates/claude-settings.json"
 failures=0
 
