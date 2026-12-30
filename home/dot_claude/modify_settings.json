@@ -1,0 +1,50 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+Sets the values in .chezmoitemplates/claude-settings.json and keeps everything else that is in the file.
+
+chezmoi's JSON functions sort keys alphabetically, so formatting the whole file with them would cause noisy diffs.
+Instead, parsed JSON is only used to find which top-level settings need to change, and those are replaced
+in the original text. This relies on the 2-space indentation that Claude Code uses to write the file.
+*/ -}}
+{{- $managedText := includeTemplate "claude-settings.json" . -}}
+{{- $text := .chezmoi.stdin -}}
+{{- if eq (trim $text) "" -}}
+{{-   $text = $managedText -}}
+{{- end -}}
+{{- $current := fromJson $text -}}
+{{- $expected := mergeOverwrite (fromJson $text) (fromJson $managedText) -}}
+{{- $edited := true -}}
+
+{{- range $key, $managedValue := fromJson $managedText -}}
+{{-   $value := get $expected $key -}}
+{{-   if or (not (hasKey $current $key)) (ne (toJson $value) (toJson (get $current $key))) -}}
+{{- /* Matches a top-level setting, up to the start of the next one or the end of the file. */ -}}
+{{-     $settingRegex := printf `(?ms)^  %s:.*?,?\r?\n(  "|\})` (toJson $key | regexQuoteMeta) -}}
+{{-     $endRegex := `,?\r?\n(  "|\})$` -}}
+
+{{- /* Use the text from the managed file, unless there are local values to keep inside this setting. */ -}}
+{{-     $new := regexFind $settingRegex $managedText | replaceAllRegex $endRegex "" -}}
+{{-     if ne (toJson $value) (toJson $managedValue) -}}
+{{-       $new = printf "  %s: %s" (toJson $key) (toPrettyJson "  " $value | trim | replace "\n" "\n  ") -}}
+{{-     end -}}
+
+{{-     if hasKey $current $key -}}
+{{-       $old := regexFind $settingRegex $text -}}
+{{-       if $old -}}
+{{-         $text = replace $old (print $new (regexFind $endRegex $old)) $text -}}
+{{-       else -}}
+{{-         $edited = false -}}
+{{-       end -}}
+{{-     else -}}
+{{-       $body := $text | trim | trimSuffix "}" | trim -}}
+{{-       $text = print $body (ternary "" "," (eq $body "{")) "\n" $new "\n}\n" -}}
+{{-     end -}}
+{{-   end -}}
+{{- end -}}
+
+{{- /* If the file had an unexpected format and the text wasn't updated correctly, format the whole file. */ -}}
+{{- if and $edited (eq (fromJson $text | toJson) (toJson $expected)) -}}
+{{-   $text -}}
+{{- else -}}
+{{-   toPrettyJson $expected -}}
+{{- end -}}
