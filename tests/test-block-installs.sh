@@ -12,30 +12,39 @@ failures=0
 # A 'jq' that always fails makes the hook fall back to the raw JSON payload,
 # which is what happens on machines without jq.
 stub_dir=$(mktemp -d)
-trap 'rm -rf "${stub_dir}"' EXIT
+results_dir=$(mktemp -d)
+trap 'rm -rf "${stub_dir}" "${results_dir}"' EXIT
 printf '#!/bin/sh\nexit 1\n' >"${stub_dir}/jq"
 chmod +x "${stub_dir}/jq"
 
+run_case() {
+  local path=$1 expected=$2 command=$3 payload status actual
+  # The description must never cause a block.
+  payload="{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"${command}\",\"description\":\"Not a \\\"brew install jq\\\" command\"}}"
+  printf '%s' "${payload}" | PATH="${path}" bash "${hook}" >/dev/null 2>&1
+  status=$?
+  case "${status}" in
+    0) actual=allow ;;
+    2) actual=block ;;
+    *) actual="exit code ${status}" ;;
+  esac
+  if [[ "${actual}" == "${expected}" ]]; then
+    printf '  ok   %s: %s\n' "${expected}" "${command}"
+  else
+    printf '  FAIL expected %s, got %s: %s\n' "${expected}" "${actual}" "${command}"
+  fi
+}
+
 run_cases() {
-  local mode=$1 path=$2 expected command payload status actual
+  local mode=$1 path=$2 expected command count=0
   echo "Mode: ${mode}"
+  # Starting processes is slow on Windows, so run several cases at a time. Each one writes to its own file
+  # to show the results in order.
   # In the cases, '\n' is a JSON-escaped newline.
   while IFS='|' read -r expected command; do
-    # The description must never cause a block.
-    payload="{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"${command}\",\"description\":\"Not a \\\"brew install jq\\\" command\"}}"
-    printf '%s' "${payload}" | PATH="${path}" bash "${hook}" >/dev/null 2>&1
-    status=$?
-    case "${status}" in
-      0) actual=allow ;;
-      2) actual=block ;;
-      *) actual="exit code ${status}" ;;
-    esac
-    if [[ "${actual}" == "${expected}" ]]; then
-      printf '  ok   %s: %s\n' "${expected}" "${command}"
-    else
-      printf '  FAIL expected %s, got %s: %s\n' "${expected}" "${actual}" "${command}"
-      failures=$((failures + 1))
-    fi
+    run_case "${path}" "${expected}" "${command}" >"${results_dir}/$(printf '%03d' "${count}")" &
+    count=$((count + 1))
+    if ((count % 8 == 0)); then wait; fi
   done <<'EOF'
 block|scoop install jq
 block|winget install --id Foo.Bar
@@ -75,6 +84,10 @@ allow|.venv/bin/pip install requests
 allow|echo \"hello\"
 block|echo \"hello\" && brew install jq
 EOF
+  wait
+  cat "${results_dir}"/*
+  failures=$((failures + $(cat "${results_dir}"/* | grep -c '^  FAIL')))
+  rm "${results_dir:?}"/*
 }
 
 if command -v jq >/dev/null 2>&1; then
