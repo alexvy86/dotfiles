@@ -38,5 +38,5 @@ with "allow edits by maintainers" enabled — which creates a billing ambiguity 
 
 Disabling lock verification sidesteps the push failure. References:
 
-- https://github.com/git-lfs/git-lfs/issues/5001#issuecomment-1122998809
-- https://github.com/cli/cli/discussions/8794#discussioncomment-8695076
+- <https://github.com/git-lfs/git-lfs/issues/5001#issuecomment-1122998809>
+- <https://github.com/cli/cli/discussions/8794#discussioncomment-8695076>

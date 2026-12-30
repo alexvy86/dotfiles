@@ -81,6 +81,7 @@ child process's `PATH`, including for scripts and subprocesses. It does not need
 shell initialization.
 
 {{ if .is_windows -}}
+
 ### PowerShell
 
 Use the known Scoop shim path directly; no User PATH restoration is needed.
@@ -124,6 +125,7 @@ Rediscover the path when changing projects, changing a version file or fnm
 default, or after the installation is moved or removed. Prefer `fnm exec`
 when version selection may change between commands.
 {{- else -}}
+
 ### bash / zsh
 
 ```bash
@@ -147,9 +149,19 @@ or reuse the discovered absolute fnm executable path.
   version and ask before installing it. Do not use `--install-if-missing`.
 - If pnpm's shim is missing, check corepack through the same fnm invocation:
 
-```{{ if .is_windows }}powershell{{ else }}bash{{ end }}
-{{ if .is_windows }}& '{{ $winScoopShimsPath }}\fnm.exe'{{ else }}fnm{{ end }} exec --version-file-strategy=recursive --resolve-engines=false {{ if .is_windows }}corepack.cmd{{ else }}corepack{{ end }} --version
+{{ if .is_windows -}}
+
+```powershell
+& '{{ $winScoopShimsPath }}\fnm.exe' exec --version-file-strategy=recursive --resolve-engines=false corepack.cmd --version
 ```
+
+{{- else -}}
+
+```bash
+fnm exec --version-file-strategy=recursive --resolve-engines=false corepack --version
+```
+
+{{- end }}
 
 - If corepack exists, replace `--version` above with `pnpm --version` or the
   required pnpm arguments. This does not require `corepack enable` or writing

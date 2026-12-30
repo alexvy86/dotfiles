@@ -2,20 +2,21 @@
 
 ## Summary
 
-I noticed that the VS Code agent was reporting a lot of failures to capture the desired command output in terminals it started
-(instead getting the prompt banner).
+I noticed that the VS Code agent was reporting a lot of failures to capture the desired command output in terminals it
+started (instead getting the prompt banner).
 
-I traced it to the fact that if VS Code shell integration is active (OSC 633 markers), and oh-my-posh transient prompt rendering is enabled,
-the redraw from the transient prompt duplicates marker boundaries and corrupts the capture region.
+I traced it to the fact that if VS Code shell integration is active (OSC 633 markers), and oh-my-posh transient prompt
+rendering is enabled, the redraw from the transient prompt duplicates marker boundaries and corrupts the capture region.
 
-Separately, the agent never renders or reads the prompt visually — it only parses the OSC 633 markers programmatically — so a themed
-prompt buys it nothing, while oh-my-posh's git-status segment can take up to ~20s to render in large monorepos, paid on every single
-prompt in the session.
+Separately, the agent never renders or reads the prompt visually — it only parses the OSC 633 markers programmatically —
+so a themed prompt buys it nothing, while oh-my-posh's git-status segment can take up to ~20s to render in large
+monorepos, paid on every single prompt in the session.
 
-The fix is to skip Oh-My-Posh entirely in agent terminals, gated on `AI_AGENT` being set (which VS Code sets, with a tool-specific value,
-in any agent terminal — not just Copilot's). This resolves both problems at once: no prompt re-render means no marker corruption, and no
-render at all means no monorepo latency cost. An earlier iteration of this fix only swapped in a config without `transient_prompt`
-(gated on the Copilot-specific `COPILOT_AGENT=1`); see [History](#history-config-split-fix) for that approach and why it was superseded.
+The fix is to skip Oh-My-Posh entirely in agent terminals, gated on `AI_AGENT` being set (which VS Code sets, with a
+tool-specific value, in any agent terminal — not just Copilot's). This resolves both problems at once: no prompt
+re-render means no marker corruption, and no render at all means no monorepo latency cost. An earlier iteration of this
+fix only swapped in a config without `transient_prompt` (gated on the Copilot-specific `COPILOT_AGENT=1`); see
+[History](#history-config-split-fix) for that approach and why it was superseded.
 
 This note documents the investigation, the original config-split fix, and the full-disable fix that replaced it.
 
@@ -149,12 +150,14 @@ which captures exact bytes independent of markers and scrollback.
 ## References
 
 ### Implementation files
+
 - **PowerShell fix**: `home/dot_config/powershell/profile.ps1.tmpl`
   - Skips `oh-my-posh init` entirely when `$env:AI_AGENT` is set
 - **zsh/bash fix**: `home/dot_config/use-ohmyposh.sh`
   - Skips `oh-my-posh init` entirely when `$AI_AGENT` is set
 
 ### Configuration and references
+
 - Shared prompt config template (used for all interactive terminals): `home/dot_config/alexvy86.omp.json.tmpl`
 - Shared base prompt payload: `home/.chezmoitemplates/alexvy86-omp.base.json`
 - Generated runtime config: `~/.config/alexvy86.omp.json`
