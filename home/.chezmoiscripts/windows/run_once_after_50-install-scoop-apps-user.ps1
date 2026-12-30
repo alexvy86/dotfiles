@@ -26,6 +26,8 @@ $apps = @(
   "fnm"
   "fzf"
   "navi"
+  "rumdl"
+  "shellcheck"
   # From "extras" bucket
   "beyondcompare"
   # From "nerd-fonts" bucket

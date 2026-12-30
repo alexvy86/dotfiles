@@ -110,11 +110,10 @@ To run only one of the checks, add its name at the end of the command:
   Config lives in [`.shellcheckrc`](./.shellcheckrc).
 - `powershell`: **PSScriptAnalyzer** over plain `*.ps1` files.
   Rule selection lives in [`PSScriptAnalyzerSettings.psd1`](./PSScriptAnalyzerSettings.psd1).
+- `markdown`: **rumdl** over `*.md` files. Config lives in [`.markdownlint.yaml`](./.markdownlint.yaml).
 
-The tools are *not* installed by this repo, and the script skips the check for any that is missing. To install them:
-
-- ShellCheck: `scoop install shellcheck` (Windows) or `brew install shellcheck` (macOS and Linux).
-- PSScriptAnalyzer: `Install-Module PSScriptAnalyzer` in PowerShell.
+The script skips the check for any tool that is missing. Applying these dotfiles installs ShellCheck and rumdl,
+but not PSScriptAnalyzer. To install that one, run `Install-Module PSScriptAnalyzer` in PowerShell.
 
 ## Tests
 
