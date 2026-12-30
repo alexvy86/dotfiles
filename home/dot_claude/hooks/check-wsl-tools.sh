@@ -22,6 +22,9 @@ if [ ${#warnings[@]} -gt 0 ]; then
   msg="WARNING: The following tools resolve to Windows-space executables.
 This may cause unexpected behavior (path separators, line endings, credential stores, character encoding pages, etc.).
 $(printf '%s\n' "${warnings[@]}")"
-  jq -n --arg msg "$msg" '{"systemMessage": $msg}'
-  exit 2
+  # Escape the message for JSON here, so the warning doesn't depend on jq.
+  msg=${msg//\\/\\\\}
+  msg=${msg//\"/\\\"}
+  msg=${msg//$'\n'/\\n}
+  printf '{"systemMessage": "%s"}\n' "$msg"
 fi

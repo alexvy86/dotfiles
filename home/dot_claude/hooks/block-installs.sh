@@ -17,23 +17,24 @@
 
 input=$(cat)
 
-# Prefer the parsed command; fall back to the raw payload if jq isn't available
-# (the raw JSON still contains the command text, so detection still works).
+# Prefer the command parsed with jq. Without jq, take the "command" string from the JSON text,
+# so other fields (e.g. the description) can't cause a block. If that fails, check the whole payload.
 cmd=""
 if command -v jq >/dev/null 2>&1; then
   cmd=$(printf '%s' "${input}" | jq -r '.tool_input.command // empty' 2>/dev/null)
 fi
 if [[ -z "${cmd}" ]]; then
+  raw=$(printf '%s' "${input}" | sed -nE 's/.*"command"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p')
   # Turn JSON-escaped newlines/tabs into separators. Otherwise the 'n' in '\n' sticks
   # to the next word and hides a manager that is at the start of a line.
-  cmd=$(printf '%s' "${input}" | sed -E 's/\\[nrt]/ ; /g')
+  cmd=$(printf '%s' "${raw:-${input}}" | sed -E 's/\\[nrt]/ ; /g')
 fi
 
 block() {
   {
     echo "BLOCKED: $1"
     echo "Standing rule: do NOT install anything system-wide without the user's explicit approval."
-    echo "Stop and ask the user whether and how to install it (see memory: no-install-without-approval)."
+    echo "Stop and ask the user whether and how to install it (see ~/.claude/CLAUDE.md)."
   } >&2
   exit 2
 }

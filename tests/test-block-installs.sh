@@ -21,7 +21,8 @@ run_cases() {
   echo "Mode: ${mode}"
   # In the cases, '\n' is a JSON-escaped newline.
   while IFS='|' read -r expected command; do
-    payload="{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"${command}\"}}"
+    # The description must never cause a block.
+    payload="{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"${command}\",\"description\":\"Not a \\\"brew install jq\\\" command\"}}"
     printf '%s' "${payload}" | PATH="${path}" bash "${hook}" >/dev/null 2>&1
     status=$?
     case "${status}" in
@@ -71,6 +72,8 @@ allow|pacman -Ss jq
 allow|apt-get update
 allow|winget list --upgrade-available
 allow|.venv/bin/pip install requests
+allow|echo \"hello\"
+block|echo \"hello\" && brew install jq
 EOF
 }
 
