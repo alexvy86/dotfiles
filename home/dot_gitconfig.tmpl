@@ -44,7 +44,7 @@
 [merge]
 	tool = BeyondCompare
 	guitool = BeyondCompare
-	confilctstyle = zdiff3
+	conflictstyle = zdiff3
 [branch]
 	sort = committerdate
 [tag]
@@ -94,8 +94,6 @@
 # {{ else }}
 # {{- include "ignored/linux.gitconfig" -}}
 # {{ end }}
-# {{ else if .is_macOS }}
-# {{- include "ignored/mac.gitconfig" -}}
 # {{ else if .is_windows }}
 # {{- includeTemplate "windows.gitconfig" . -}}
 # {{ end }}

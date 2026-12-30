@@ -17,20 +17,24 @@
 
 input=$(cat)
 
-# Prefer the parsed command; fall back to the raw payload if jq isn't available
-# (the raw JSON still contains the command text, so detection still works).
+# Prefer the command parsed with jq. Without jq, take the "command" string from the JSON text,
+# so other fields (e.g. the description) can't cause a block. If that fails, check the whole payload.
+cmd=""
 if command -v jq >/dev/null 2>&1; then
   cmd=$(printf '%s' "${input}" | jq -r '.tool_input.command // empty' 2>/dev/null)
-  [[ -z "${cmd}" ]] && cmd=${input}
-else
-  cmd=${input}
+fi
+if [[ -z "${cmd}" ]]; then
+  raw=$(printf '%s' "${input}" | sed -nE 's/.*"command"[[:space:]]*:[[:space:]]*"(([^"\\]|\\.)*)".*/\1/p')
+  # Turn JSON-escaped newlines/tabs into separators. Otherwise the 'n' in '\n' sticks
+  # to the next word and hides a manager that is at the start of a line.
+  cmd=$(printf '%s' "${raw:-${input}}" | sed -E 's/\\[nrt]/ ; /g')
 fi
 
 block() {
   {
     echo "BLOCKED: $1"
     echo "Standing rule: do NOT install anything system-wide without the user's explicit approval."
-    echo "Stop and ask the user whether and how to install it (see memory: no-install-without-approval)."
+    echo "Stop and ask the user whether and how to install it (see ~/.claude/CLAUDE.md)."
   } >&2
   exit 2
 }
@@ -55,18 +59,33 @@ if printf '%s' "${cmd}" | grep -qiE "${pip_install_re}"; then
 fi
 
 # --- everything else ---------------------------------------------------------
-# A package/module manager followed by an install-style subcommand.
+# A package/module manager followed by an install-style subcommand, possibly with
+# options in between (e.g. `apt-get -y install`).
 # Boundary is "start, or any non-word char" so a manager works whether it's the
 # first token (preceded by a JSON quote in raw mode) or mid-command.
-mgr_re='(^|[^[:alnum:]_])(sudo[[:space:]]+)?(scoop|winget|choco|cinst|brew|apt|apt-get|dnf|yum|pacman|zypper|apk|snap|flatpak|pipx|gem|cargo|nix-env|go)[[:space:]]+(install|add|-S|-Sy)([[:space:]]|$)'
+# `add` only counts for apk; e.g. `cargo add` adds a dependency to the current project.
+start_re='(^|[^[:alnum:]_])'
+exe_re='(\.exe|\.cmd)?'
+opts_re='([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*'
+mgr_re="${start_re}(scoop|winget|choco|cinst|brew|apt|apt-get|dnf|yum|pacman|zypper|apk|snap|flatpak|pipx|gem|cargo|nix-env|go)${exe_re}${opts_re}[[:space:]]+install([[:space:]]|$)"
+apk_re="${start_re}apk${opts_re}[[:space:]]+add([[:space:]]|$)"
+pacman_re="${start_re}pacman[[:space:]]+-S[yu]*([[:space:]]|$)"
+uv_re="${start_re}uv${exe_re}[[:space:]]+tool[[:space:]]+install([[:space:]]|$)"
 # PowerShell module/package installation.
 ps_re='Install-(Module|Package|Script)|Save-Module'
-# Global JS package installs.
-js_re='(npm[[:space:]]+(install|i|add)[[:space:]].*(-g|--global))|(pnpm[[:space:]]+(add|install|i)[[:space:]].*(-g|--global))|(yarn[[:space:]]+global[[:space:]]+add)'
+# Global JS package installs. The global flag can come before or after the subcommand, but must
+# be a separate word in the same command, so packages like `node-gyp` don't count as `-g`.
+js_mgr_re="${start_re}p?npm${exe_re}[[:space:]]([^;&|]*[[:space:]])?"
+js_verb_re='(install|i|add)'
+js_flag_re='(-g|--global|--location=global)([^[:alnum:]_-]|$)'
+js_re="(${js_mgr_re}${js_verb_re}[[:space:]]([^;&|]*[[:space:]])?${js_flag_re})|(${js_mgr_re}${js_flag_re}([^;&|]*[[:space:]])?${js_verb_re}([[:space:]]|$))|(yarn[[:space:]]+global[[:space:]]+add)"
 # .NET global tools.
 dotnet_re='dotnet[[:space:]]+tool[[:space:]]+install'
 
 if printf '%s' "${cmd}" | grep -qiE "${mgr_re}" \
+  || printf '%s' "${cmd}" | grep -qiE "${apk_re}" \
+  || printf '%s' "${cmd}" | grep -qiE "${pacman_re}" \
+  || printf '%s' "${cmd}" | grep -qiE "${uv_re}" \
   || printf '%s' "${cmd}" | grep -qiE "${ps_re}" \
   || printf '%s' "${cmd}" | grep -qiE "${js_re}" \
   || printf '%s' "${cmd}" | grep -qiE "${dotnet_re}"; then

@@ -1,3 +1,6 @@
+$ErrorActionPreference = "Stop";
+$StepName = "Updating registry settings";
+
 $PowershellExecutable = "pwsh.exe"; # Use "powershell.exe" for Windows Powershell (<= 5.0). Might need to update the interpreters.ps1.command in .chezmoi.yaml.tmpl
 
 # Self-elevate the script if required
@@ -15,10 +18,16 @@ if (-Not ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdent
   }
 }
 
-$StepName = "Updating registry settings";
 Write-Host -ForegroundColor Cyan $StepName;
 
 $settingsToChange = @();
+
+# Enable long file paths. Applies to Windows 10 and 11.
+$settingsToChange += @{
+	Path         = "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem";
+	Name         = "LongPathsEnabled";
+	DesiredValue = 1;
+};
 
 # Disable browser tabs showing up in Alt-Tab. Applies to Windows 10 and 11.
 $settingsToChange += @{
@@ -121,28 +130,43 @@ $settingsToChange += @{
 # TODO: set key to cause SSH connections into a PC to run bash.exe instead of cmd.exe, i.e. conncet to WSL2
 # New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\WINDOWS\System32\bash.exe" -PropertyType String -Force
 
-# Apply registry changes
-$settingsToChange | ForEach-Object {
-	$pathExists = Test-Path -Path $_.Path;
-	if ($True -eq $pathExists) {
-		$propertyExists = (Get-ItemProperty -Path $_.Path -Name $_.Name -ErrorAction SilentlyContinue) -ne $null;
-		if ($True -eq $propertyExists) {
-			$currentValue = Get-ItemPropertyValue -Path $_.Path -Name $_.Name;
-			if ($currentValue -eq $_.DesiredValue) {
-				Write-Host "$($_.Path) -> $($_.Name) already has the desired value '$($_.DesiredValue)'";
-				return;
+# Apply registry changes. Try all of them, and fail at the end if something went wrong so chezmoi
+# doesn't record this script as done and runs it again next time.
+$failedSettings = @();
+foreach ($setting in $settingsToChange) {
+	$fullName = "$($setting.Path) -> $($setting.Name)";
+	try {
+		if (Test-Path -Path $setting.Path) {
+			$propertyExists = $null -ne (Get-ItemProperty -Path $setting.Path -Name $setting.Name -ErrorAction SilentlyContinue);
+			if ($propertyExists) {
+				$currentValue = Get-ItemPropertyValue -Path $setting.Path -Name $setting.Name;
+				if ($currentValue -eq $setting.DesiredValue) {
+					Write-Host "$fullName already has the desired value '$($setting.DesiredValue)'";
+					continue;
+				}
+				Write-Host "$fullName - Current value: '$currentValue' - New value: '$($setting.DesiredValue)'";
+			} else {
+				Write-Host "Creating new registry entry at $fullName with value '$($setting.DesiredValue)'";
 			}
-			Write-Host "$($_.Path) -> $($_.Name) - Current value: '$currentValue' - New value: '$($_.DesiredValue)'";
 		} else {
-			Write-Host "Creating new registry entry at $($_.Path) -> $($_.Name) with value '$($_.DesiredValue)'";
+			Write-Host "Creating new registry entry at $fullName with value '$($setting.DesiredValue)'";
+			New-Item -Path $setting.Path -Force | Out-Null;
 		}
-	} else {
-		Write-Host "Creating new registry entry at $($_.Path) -> $($_.Name) with value '$($_.DesiredValue)'";
-		New-Item -Path $_.Path -Force;
+		Set-ItemProperty -Path $setting.Path -Name $setting.Name -Value $setting.DesiredValue;
+	} catch {
+		Write-Host -ForegroundColor Red "Failed to update '$fullName': $_";
+		$failedSettings += $fullName;
 	}
-	Set-ItemProperty -Path $_.Path -Name $_.Name -Value $_.DesiredValue;
 }
 
-Write-Host -ForegroundColor Green "$StepName - Done";
+if ($failedSettings.Count -gt 0) {
+	Write-Host -ForegroundColor Red "$StepName - Failed to update $($failedSettings.Count) setting(s)";
+} else {
+	Write-Host -ForegroundColor Green "$StepName - Done";
+}
+
+# Pause so the output can be read when this runs in its own elevated window.
 Write-Host "Press ENTER to continue";
 Read-Host;
+
+if ($failedSettings.Count -gt 0) { exit 1; }

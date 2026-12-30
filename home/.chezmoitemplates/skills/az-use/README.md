@@ -5,9 +5,9 @@ This skill is for guiding the agent on how to handle multiline text when invokin
 
 Some existing bug reports / discussions:
 
-- https://github.com/Azure/azure-cli/issues/32644
-- https://github.com/Azure/azure-cli/issues/15529
+- <https://github.com/Azure/azure-cli/issues/32644>
+- <https://github.com/Azure/azure-cli/issues/15529>
 
 And good docs about the problem and how to work around it:
 
-- https://github.com/Azure/azure-cli/blob/dev/doc/quoting-issues-with-powershell.md
+- <https://github.com/Azure/azure-cli/blob/dev/doc/quoting-issues-with-powershell.md>

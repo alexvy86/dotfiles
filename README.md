@@ -28,7 +28,7 @@ A pre-source-state hook ensures that `git` is installed.
 Git is required so chezmoi externals of type `git-repo` can be downloaded, which happens before chezmoi starts running
 scripts, so installing Git with it is not enough.
 
-At some point I suggested that the `PowerShell` app also be installed from the Microsof Store but
+At some point I suggested that the `PowerShell` app also be installed from the Microsoft Store but
 then became aware of some [limitations](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows?view=powershell-7.3#installing-from-the-microsoft-store).
 Now the chezmoi setup installs the `PowerShell` MSIX through `winget`.
 
@@ -40,10 +40,10 @@ of your terminal after running either command below.
 
 ### Unix
 
-Run the folowing line in the console
+Run the following line in the console
 
 ```bash
-sh -c "$(curl -fsLS https://chezmoi.io/get)";
+sh -c "$(curl -fsLS https://get.chezmoi.io)"
 ```
 
 ### Windows
@@ -97,32 +97,37 @@ function inside a template, not to `promptStringOnce`.
 
 ## Linting
 
-CI lints the shell and PowerShell scripts (see [the lint workflow](./.github/workflows/lint.yml)):
-
-- **ShellCheck** over `*.sh`/`*.sh.tmpl`, gated at `--severity=warning`. Config lives in [`.shellcheckrc`](./.shellcheckrc).
-- **PSScriptAnalyzer** over plain `*.ps1` files. Rule selection lives in [`PSScriptAnalyzerSettings.psd1`](./PSScriptAnalyzerSettings.psd1).
-
-To run the linters locally you must install the tools first; they are *not* installed by this repo.
-
-### ShellCheck
-
-Install it (Windows: `scoop install shellcheck`; macOS: `brew install shellcheck`; Debian/Ubuntu: `apt install shellcheck`),
-then from the repo root:
+[`scripts/lint.ps1`](./scripts/lint.ps1) lints the files in this repo.
+[CI](./.github/workflows/lint.yml) runs the same script. To run it locally:
 
 ```bash
-shellcheck --severity=warning --shell=bash \
-  $(find home tests -type f \( -name '*.sh' -o -name '*.sh.tmpl' \)) install.sh
+pwsh -NoProfile -File scripts/lint.ps1
 ```
 
-### PSScriptAnalyzer
+To run only one of the checks, add its name at the end of the command:
 
-Install the module from the PowerShell Gallery (`Install-Module PSScriptAnalyzer`), then from the repo root:
+- `shell`: **ShellCheck** over `*.sh`/`*.sh.tmpl`, gated at `--severity=warning`.
+  Config lives in [`.shellcheckrc`](./.shellcheckrc).
+- `powershell`: **PSScriptAnalyzer** over plain `*.ps1` files.
+  Rule selection lives in [`PSScriptAnalyzerSettings.psd1`](./PSScriptAnalyzerSettings.psd1).
+- `markdown`: **rumdl** over `*.md` files. Config lives in [`.markdownlint.yaml`](./.markdownlint.yaml).
 
-```PowerShell
-Get-ChildItem -Recurse -File home, tests -Include *.ps1 |
-  Where-Object { $_.Name -ne 'powershell-setup.ps1' } |
-  ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -Settings ./PSScriptAnalyzerSettings.psd1 }
+The script skips the check for any tool that is missing. Applying these dotfiles installs ShellCheck and rumdl,
+but not PSScriptAnalyzer. To install that one, run `Install-Module PSScriptAnalyzer` in PowerShell.
+
+## Tests
+
+[`scripts/test.ps1`](./scripts/test.ps1) runs the tests in this repo, which are the `tests/test-*.sh` files.
+[CI](./.github/workflows/test.yml) runs the same script. To run it locally:
+
+```bash
+pwsh -NoProfile -File scripts/test.ps1
 ```
+
+To run only one of the tests, add its name at the end of the command, for example `block-installs`.
+
+The `tests/verify-*` scripts are different: they check the home folder after `chezmoi apply`, and only run in
+[the installation workflow](./.github/workflows/test-install.yml).
 
 ## Notes
 

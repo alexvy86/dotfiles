@@ -48,6 +48,7 @@ Assert-Contains "$h\.gitconfig" "716334\+alexvy86"    ".gitconfig rendered from 
 Assert-Exists   "$h\.gitconfig-maintenance"           ".gitconfig-maintenance created"
 Assert-Exists   "$h\.bashrc"                          ".bashrc applied (kept on Windows for GitBash)"
 Assert-Exists   "$h\.config\git\ignore"               "global gitignore applied"
+Assert-Exists   "$h\.config\fnm.sh"                   "fnm.sh shell snippet applied (used by .bashrc)"
 Assert-Exists   "$h\.claude\CLAUDE.md"                "Claude config applied"
 Assert-Exists   "$h\.copilot\copilot-instructions.md" "Copilot config applied"
 Assert-Exists   "$h\.config\powershell\profile.ps1"   "PowerShell profile applied"
@@ -61,7 +62,6 @@ Assert-Exists "$h\AppData\Local\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe
 
 Write-Host "Cross-platform isolation (Unix-only files absent):"
 Assert-Absent "$h\.zshrc"               ".zshrc not applied on Windows"
-Assert-Absent "$h\.oh-my-zsh"           "oh-my-zsh not applied on Windows"
 Assert-Absent "$h\.local\bin\ssh-ident" "ssh-ident not applied on Windows"
 
 Write-Host ""

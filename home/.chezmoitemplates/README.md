@@ -14,6 +14,11 @@ guidance for every agent at once.
 Shared templates for AI skills, organized per skill folder to mirror
 `~/.copilot/skills` and `~/.claude/skills`.
 
+## claude-settings.json
+
+The Claude Code settings I want in every machine. `home/dot_claude/modify_settings.json` merges them into
+`~/.claude/settings.json` and keeps any other settings already there, so `chezmoi diff` doesn't show those.
+
 ## my-cheatsheets.cheat
 
 [Navi](https://github.com/denisidoro/navi) cheatsheets.
@@ -33,5 +38,5 @@ with "allow edits by maintainers" enabled — which creates a billing ambiguity 
 
 Disabling lock verification sidesteps the push failure. References:
 
-- https://github.com/git-lfs/git-lfs/issues/5001#issuecomment-1122998809
-- https://github.com/cli/cli/discussions/8794#discussioncomment-8695076
+- <https://github.com/git-lfs/git-lfs/issues/5001#issuecomment-1122998809>
+- <https://github.com/cli/cli/discussions/8794#discussioncomment-8695076>

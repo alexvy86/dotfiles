@@ -1,8 +1,9 @@
 ---
 name: write-clear-technical-prose
 description: >-
-  Write clear, coherent technical prose. Use when drafting or revising code
-  comments, documentation, or pull request titles/descriptions.
+  Write clear, coherent technical prose. Use for substantive conversational
+  explanations and when drafting or revising code comments, documentation,
+  pull request titles/descriptions, or other human-facing writing.
 ---
 
 # Write Clear Technical Prose
@@ -26,8 +27,10 @@ description: >-
   instead of repeatedly introducing another fact about the same topic.
 - Use transitions when they express a real relationship. Adding "therefore"
   does not repair missing reasoning.
-- Do not turn the explanation into storytelling, suspense, or a chronological
-  account of your work.
+- Give explanations a through-line that answers the reader's question. Develop
+  the reasoning rather than presenting disconnected observations. Do not confuse
+  this progression with recounting your work chronologically or adding dramatic
+  framing.
 - Do not invent rationale or causal connections to make the prose flow.
   Distinguish established facts from assumptions and unverified claims.
 
@@ -49,15 +52,38 @@ description: >-
 
 ### Code comments
 
+- Write for a future maintainer who can read the surrounding code but has not
+  seen the task, conversation, PR, or earlier implementation.
 - Explain intent, constraints, or surprising choices that the code cannot
   express clearly. Do not narrate the implementation.
-- Keep comments close to the code they explain. Include enough context to
-  preserve a non-obvious constraint without recounting the development history.
+- State the relevant condition or constraint and its consequence. Name the
+  behavior or dependency that makes the choice necessary instead of assuming
+  the reader already knows the problem being fixed.
+- Describe the current contract, not the change history. Replace vague references
+  such as "now", "the old behavior", or "this fixes the issue" with the specific
+  reason: "Keep failed items queued so the next attempt can retry them."
+- Keep comments close to the code they explain. Include only the context needed
+  to understand the choice; do not make readers reconstruct it from a linked
+  issue or PR.
 - Follow the repository's conventions for API documentation and structured
   comments; include caller-facing contracts where relevant.
 
+### API documentation
+
+- Start by explaining what the symbol does or represents, not merely a related
+  implementation fact. Write for a caller who has not seen the conversation.
+- Explain what inputs and outputs represent, and any consequential failure,
+  side-effect, or lifecycle behavior.
+- Connect non-obvious mechanisms to the reason they are needed.
+- Keep shared contracts at the interface level and method-specific details
+  beside the method; avoid repetition.
+
 ### Documentation
 
+- Write for a reader who has not seen the task, conversation, PR, or earlier
+  implementation. Include the context needed to understand the documented
+  behavior and use it correctly; describe the current system rather than the
+  change that produced it.
 - Organize around the reader's task or question. Put prerequisites before
   actions and explain consequences where they affect a choice.
 - Separate procedures from conceptual explanations when combining them would
@@ -83,8 +109,15 @@ Read the draft as someone who has not followed the work:
 - Can the reader identify the main point and why it matters?
 - Do the supporting facts establish that point, with their relationships clear?
 - Does each paragraph have a purpose, rather than merely a shared topic?
+- Does the paragraph explain how its facts fit together, or leave the reader to
+  infer the connections?
 - Can any detail be removed without losing meaning or necessary evidence?
 - Are rationale, behavior, and verification claims supported by the available
   evidence?
+- Would each code comment still explain the relevant constraint and reason for
+  the choice if the change discussion and diff were unavailable?
+- Does each added or changed API-documentation block accurately describe the
+  symbol and its contract, including consequential behavior that the signature
+  alone does not explain?
 
 Repair missing connections and remove unnecessary detail before delivering.
